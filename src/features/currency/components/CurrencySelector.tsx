@@ -36,8 +36,8 @@ export function CurrencySelector({
 
   const options = CURRENCIES.map((c: Currency) => ({
     value: c.code,
-    label: `${c.flag} ${c.code}`,
-    description: `${c.name} (${c.symbol})`,
+    label: c.flag,
+    description: `${c.name} (${c.code} ${c.symbol})`,
     icon: <span className="text-base" aria-hidden="true">{c.flag}</span>,
   }));
 

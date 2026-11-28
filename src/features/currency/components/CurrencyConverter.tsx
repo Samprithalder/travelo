@@ -10,53 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { cn, formatNumber } from '@/lib/utils';
 import { ArrowLeftRight, TrendingUp, RotateCcw } from 'lucide-react';
 import type { ExchangeRates } from '../types';
-import { getCurrency } from '../lib/currency-meta';
-
-// Locale mapping for major currencies (BCP 47 locale codes)
-const CURRENCY_LOCALES: Record<string, string> = {
-  USD: 'en-US', EUR: 'de-DE', GBP: 'en-GB', JPY: 'ja-JP', CHF: 'de-CH',
-  CAD: 'en-CA', AUD: 'en-AU', CNY: 'zh-CN', INR: 'en-IN', BRL: 'pt-BR',
-  MXN: 'es-MX', KRW: 'ko-KR', SGD: 'en-SG', HKD: 'zh-HK', NZD: 'en-NZ',
-  SEK: 'sv-SE', NOK: 'nb-NO', DKK: 'da-DK', PLN: 'pl-PL', CZK: 'cs-CZ',
-  HUF: 'hu-HU', RON: 'ro-RO', BGN: 'bg-BG', HRK: 'hr-HR', RUB: 'ru-RU',
-  TRY: 'tr-TR', ZAR: 'en-ZA', ILS: 'he-IL', AED: 'ar-AE', SAR: 'ar-SA',
-  THB: 'th-TH', MYR: 'ms-MY', IDR: 'id-ID', PHP: 'en-PH', VND: 'vi-VN',
-  TWD: 'zh-TW', CLP: 'es-CL', COP: 'es-CO', PEN: 'es-PE', ARS: 'es-AR',
-};
-
-function getLocaleForCurrency(code: string): string {
-  return CURRENCY_LOCALES[code] || 'en-US';
-}
-
-function formatNumberLocale(value: number, currencyCode: string, decimals?: number): string {
-  const locale = getLocaleForCurrency(currencyCode);
-  const meta = getCurrency(currencyCode);
-  const d = decimals ?? meta?.decimals ?? 2;
-  
-  try {
-    return new Intl.NumberFormat(locale, {
-      minimumFractionDigits: d,
-      maximumFractionDigits: d,
-      useGrouping: true,
-    }).format(value);
-  } catch {
-    // Fallback
-    return formatNumber(value, d);
-  }
-}
-
-function parseNumberLocale(value: string, currencyCode: string): number {
-  const locale = getLocaleForCurrency(currencyCode);
-  try {
-    // Remove group separators based on locale
-    const cleaned = value.replace(/[,\s\u00A0]/g, '').replace(/[.]/g, locale === 'en-US' ? '.' : ',');
-    const parsed = parseFloat(cleaned);
-    return isNaN(parsed) ? 0 : parsed;
-  } catch {
-    const parsed = parseFloat(value.replace(/[^\d.-]/g, ''));
-    return isNaN(parsed) ? 0 : parsed;
-  }
-}
+import { getCurrency, getLocaleForCurrency, formatNumberLocale, parseNumberLocale } from '../lib/currency-meta';
 
 function SplitFlapAmount({ 
   value, 
@@ -156,6 +110,10 @@ export function CurrencyConverter({ initialRates }: CurrencyConverterProps) {
   const [inputValue, setInputValue] = useState(() => formatNumberLocale(fromAmount, fromCurrency, fromCurrencyMeta?.decimals ?? 2));
   const [isFocused, setIsFocused] = useState(false);
 
+  // Get the decimal separator for the current currency's locale
+  const locale = getLocaleForCurrency(fromCurrency);
+  const decimalSep = new Intl.NumberFormat(locale).formatToParts(1.5).find(p => p.type === 'decimal')?.value ?? '.';
+
   // Sync inputValue when fromAmount changes externally (e.g., quick grid click)
   useEffect(() => {
     if (!isFocused) {
@@ -167,15 +125,16 @@ export function CurrencyConverter({ initialRates }: CurrencyConverterProps) {
     const rawValue = e.target.value;
     setInputValue(rawValue);
     
-    // Parse and update the actual amount (debounced-ish via state)
+    // Parse and update the actual amount
     const parsed = parseNumberLocale(rawValue, fromCurrency);
-    if (rawValue === '' || rawValue === '-' || rawValue.endsWith('.')) {
-      // Allow intermediate states: empty, negative sign, trailing decimal
+    // Allow intermediate states: empty, negative sign, trailing decimal separator
+    const trailingDecimal = rawValue.endsWith('.') || rawValue.endsWith(',') || rawValue.endsWith(decimalSep);
+    if (rawValue === '' || rawValue === '-' || trailingDecimal) {
       setFromAmount(parsed);
     } else {
       setFromAmount(parsed);
     }
-  }, [fromCurrency, setFromAmount]);
+  }, [fromCurrency, setFromAmount, decimalSep]);
 
   const handleBlur = useCallback(() => {
     setIsFocused(false);
@@ -192,9 +151,11 @@ export function CurrencyConverter({ initialRates }: CurrencyConverterProps) {
 
   const handleFocus = useCallback(() => {
     setIsFocused(true);
-    // Show raw number without grouping for easier editing
-    setInputValue(String(fromAmount));
-  }, [fromAmount]);
+    // Show unformatted number with correct decimal separator for the locale (no grouping)
+    const d = fromCurrencyMeta?.decimals ?? 2;
+    const fixed = fromAmount.toFixed(d);
+    setInputValue(fixed.replace('.', decimalSep));
+  }, [fromAmount, fromCurrencyMeta?.decimals, decimalSep]);
 
   return (
     <div id="converter" className="space-y-8 animate-slide-up">
@@ -267,15 +228,15 @@ export function CurrencyConverter({ initialRates }: CurrencyConverterProps) {
         {/* Swap Button */}
         <div className="flex justify-center">
           <Button
-            variant="ghost"
+            variant="primary"
             size="sm"
             onClick={swap}
             aria-label="Swap currencies"
-            className="relative p-2 rounded-full hover:bg-border active:bg-border/80 transition-all duration-300 group"
+            className="relative p-2 rounded-full transition-all duration-300 group"
           >
-            <ArrowLeftRight className="h-5 w-5 text-ink-muted transition-transform duration-300 group-hover:rotate-180" />
+            <ArrowLeftRight className="h-5 w-5 text-bg transition-transform duration-300 group-hover:rotate-180" />
             <span className="sr-only">Swap currencies</span>
-            <RotateCcw className="absolute inset-0 h-5 w-5 text-accent/50 opacity-0 group-hover:opacity-100 transition-opacity animate-spin" aria-hidden="true" />
+            <RotateCcw className="absolute inset-0 h-5 w-5 text-bg/50 opacity-0 group-hover:opacity-100 transition-opacity animate-spin" aria-hidden="true" />
           </Button>
         </div>
 
