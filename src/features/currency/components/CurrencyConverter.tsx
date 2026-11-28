@@ -27,6 +27,7 @@ export function CurrencyConverter({ initialRates }: CurrencyConverterProps) {
     isOnline,
     ratesSource,
     swap,
+    effectiveRates,
   } = useCurrencyConversion(initialRates);
 
   const { toAmount, rate, invertedRate, source } = conversion;
@@ -164,6 +165,7 @@ export function CurrencyConverter({ initialRates }: CurrencyConverterProps) {
         rate={rate}
         baseDecimals={fromCurrencyMeta?.decimals ?? 2}
         targetDecimals={toCurrencyMeta?.decimals ?? 2}
+        rates={effectiveRates}
       />
     </div>
   );

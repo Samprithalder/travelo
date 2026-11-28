@@ -86,6 +86,7 @@ export function useCurrencyConversion(initialRates: ExchangeRates) {
     conversion,
     isOnline,
     ratesSource: effectiveRates.source,
+    effectiveRates,
     // Actions
     swap: handleSwap,
   };
