@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Plus_Jakarta_Sans, Inter, JetBrains_Mono } from 'next/font/google';
+import { Navbar } from '@/components/layout';
 import './globals.css';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -81,8 +82,9 @@ export default function RootLayout({
         <link rel="preconnect" href="https://api.frankfurter.dev" />
         <link rel="dns-prefetch" href="https://api.frankfurter.dev" />
       </head>
-      <body className="bg-bg text-ink antialiased min-h-screen">
-        {children}
+      <body className="bg-bg text-ink antialiased min-h-screen flex flex-col">
+        <Navbar />
+        <main className="flex-1">{children}</main>
       </body>
     </html>
   );
