@@ -4,40 +4,106 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Travelo Design Tokens */
-  --bg: #FAFAFA;
-  --card: #FFFFFF;
-  --border: #E4E4E7;
-  --ink: #0F172A;
-  --ink-muted: #64748B;
-  --accent: #059669;
-  --accent-hover: #047857;
-  --focus: #059669;
-  --radius: 0.75rem;
-  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  /* Travelo Design Tokens — Airport Departure Board Aesthetic */
+  --bg: #0B0D12;                    /* Deep charcoal — airport terminal at night */
+  --bg-elevated: #12151C;           /* Slightly raised surface */
+  --card: #161A23;                  /* Card surface — dark slate */
+  --card-hover: #1A1F2A;            /* Card hover state */
+  --border: #2A2F3A;                /* Quiet border — 12% white */
+  --border-strong: #3A3F4A;         /* Stronger border for focus */
+  --ink: #E8EBF0;                   /* Primary text — near white */
+  --ink-muted: #7A8290;             /* Secondary text — muted */
+  --ink-subtle: #5A6070;            /* Subtle text — timestamps, meta */
+  --accent: #E8A838;                /* Amber — departure board yellow */
+  --accent-dim: #B8862A;            /* Dimmed amber for hover */
+  --accent-bg: #2D2618;             /* Amber background for badges */
+  --success: #34C759;               /* Green for live rate */
+  --success-bg: #1A2D1F;            /* Green background */
+  --warning: #FF9F0A;               /* Amber for cached */
+  --warning-bg: #2D2618;            /* Amber background */
+  --error: #FF453A;                 /* Red for fallback/error */
+  --error-bg: #2D1A1A;              /* Red background */
+  --focus: #E8A838;                 /* Focus ring — accent */
+  --radius-sm: 6px;                 /* Controls */
+  --radius: 10px;                   /* Cards */
+  --radius-lg: 14px;                /* Panels */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+  --shadow: 0 4px 12px 0 rgb(0 0 0 / 0.35), 0 2px 4px -2px rgb(0 0 0 / 0.25);
+  --shadow-lg: 0 20px 40px -12px rgb(0 0 0 / 0.5), 0 8px 16px -8px rgb(0 0 0 / 0.3);
   
   /* Font families */
-  --font-heading: 'Plus Jakarta Sans', sans-serif;
-  --font-ui: 'Inter', sans-serif;
+  --font-heading: 'Space Grotesk', sans-serif;  /* Technical, airport signage feel */
+  --font-ui: 'JetBrains Mono', monospace;       /* Monospace for everything — departure board */
   --font-mono: 'JetBrains Mono', monospace;
+  
+  /* Animation tokens */
+  --flip-duration: 300ms;
+  --flip-easing: cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-fast: 120ms var(--flip-easing);
+  --transition: 200ms var(--flip-easing);
+  --transition-slow: 350ms var(--flip-easing);
 }
 
 @theme inline {
   --color-bg: var(--bg);
+  --color-bg-elevated: var(--bg-elevated);
   --color-card: var(--card);
+  --color-card-hover: var(--card-hover);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
   --color-accent: var(--accent);
-  --color-accent-hover: var(--accent-hover);
+  --color-accent-dim: var(--accent-dim);
+  --color-accent-bg: var(--accent-bg);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-error: var(--error);
+  --color-error-bg: var(--error-bg);
   --color-focus: var(--focus);
+  --radius-sm: var(--radius-sm);
   --radius: var(--radius);
+  --radius-lg: var(--radius-lg);
+  --shadow-sm: var(--shadow-sm);
   --shadow: var(--shadow);
   --shadow-lg: var(--shadow-lg);
   --font-heading: var(--font-heading);
   --font-ui: var(--font-ui);
   --font-mono: var(--font-mono);
+  --animate-flip: flip var(--flip-duration) var(--flip-easing);
+  --animate-flip-in: flipIn var(--flip-duration) var(--flip-easing);
+  --animate-flip-out: flipOut var(--flip-duration) var(--flip-easing);
+  --animate-fade-in: fadeIn var(--transition) var(--flip-easing);
+  --animate-slide-up: slideUp var(--transition-slow) var(--flip-easing);
+}
+
+@keyframes flip {
+  0% { transform: rotateX(0deg); opacity: 1; }
+  50% { transform: rotateX(-90deg); opacity: 0.5; }
+  100% { transform: rotateX(0deg); opacity: 1; }
+}
+
+@keyframes flipIn {
+  0% { transform: rotateX(90deg); opacity: 0; }
+  100% { transform: rotateX(0deg); opacity: 1; }
+}
+
+@keyframes flipOut {
+  0% { transform: rotateX(0deg); opacity: 1; }
+  100% { transform: rotateX(-90deg); opacity: 0; }
+}
+
+@keyframes fadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes slideUp {
+  0% { opacity: 0; transform: translateY(16px); }
+  100% { opacity: 1; transform: translateY(0); }
 }
 
 * {
@@ -54,12 +120,21 @@ body {
   background-color: var(--bg);
   color: var(--ink);
   font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 /* Tabular numbers for all numeric displays */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
   font-family: var(--font-mono);
+}
+
+/* Split-flap display style */
+.split-flap {
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
 }
 
 /* Focus visible for accessibility */
@@ -81,5 +156,22 @@ body {
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--ink-muted);
+  background: var(--border-strong);
+}
+
+/* Selection styling */
+::selection {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -117,14 +117,14 @@ export function Dropdown<T>({
           'flex w-full items-center justify-between gap-3 px-4 py-3 text-left bg-card border border-border rounded-lg transition-colors',
           'hover:border-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
           disabled && 'opacity-50 cursor-not-allowed',
-          isOpen && 'border-accent bg-accent/5'
+          isOpen && 'border-accent bg-accent-bg'
         )}
       >
         <div className="flex-1 flex items-center gap-3 min-w-0">
           {selectedOption?.icon && <span className="flex-shrink-0">{selectedOption.icon}</span>}
           <span className="truncate font-medium text-ink">{selectedOption?.label ?? placeholder}</span>
         </div>
-        <ChevronDown className={cn('h-5 w-5 text-ink-muted transition-transform', isOpen && 'rotate-180')} aria-hidden="true" />
+        <ChevronDown className={cn('h-5 w-5 text-ink-muted transition-transform duration-200', isOpen && 'rotate-180')} aria-hidden="true" />
       </button>
 
       {isOpen && (

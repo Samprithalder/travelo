@@ -1,34 +1,27 @@
 import type { Metadata, Viewport } from 'next';
-import { Plus_Jakarta_Sans, Inter, JetBrains_Mono } from 'next/font/google';
+import { Space_Grotesk, JetBrains_Mono } from 'next/font/google';
 import { Navbar } from '@/components/layout';
 import './globals.css';
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
   variable: '--font-heading',
   display: 'swap',
   weight: ['400', '500', '600', '700'],
 });
 
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-ui',
-  display: 'swap',
-  weight: ['400', '500', '600'],
-});
-
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
-  variable: '--font-mono',
+  variable: '--font-ui',
   display: 'swap',
   weight: ['400', '500', '600', '700'],
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://travel-app-sand-psi.vercel.app'),
-  title: 'Travelo — Fast Currency Converter & Travel Companion',
-  description: 'Instant, precise currency conversion with live rates. Works offline. Built for travelers.',
-  keywords: ['currency converter', 'exchange rates', 'travel', 'finance', 'forex'],
+  title: 'Travelo — Currency Converter for Travelers',
+  description: 'Instant, precise currency conversion with live mid-market rates. Works offline. Built for travelers.',
+  keywords: ['currency converter', 'exchange rates', 'travel', 'finance', 'forex', 'travel money'],
   authors: [{ name: 'Travelo' }],
   creator: 'Travelo',
   publisher: 'Travelo',
@@ -38,8 +31,8 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: 'https://travel-app-sand-psi.vercel.app',
     siteName: 'Travelo',
-    title: 'Travelo — Fast Currency Converter & Travel Companion',
-    description: 'Instant, precise currency conversion with live rates. Works offline. Built for travelers.',
+    title: 'Travelo — Currency Converter for Travelers',
+    description: 'Instant, precise currency conversion with live mid-market rates. Works offline. Built for travelers.',
     images: [
       {
         url: '/og-image.png',
@@ -51,8 +44,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Travelo — Fast Currency Converter',
-    description: 'Instant, precise currency conversion with live rates. Works offline.',
+    title: 'Travelo — Currency Converter for Travelers',
+    description: 'Instant, precise currency conversion with live mid-market rates. Works offline.',
     images: ['/og-image.png'],
   },
   icons: {
@@ -64,7 +57,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#FAFAFA',
+  themeColor: '#0B0D12',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
@@ -75,7 +68,7 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const fontClass = `${plusJakartaSans.variable} ${inter.variable} ${jetbrainsMono.variable}`;
+  const fontClass = `${spaceGrotesk.variable} ${jetbrainsMono.variable}`;
 
   return (
     <html lang="en" className={fontClass}>

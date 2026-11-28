@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect, useRef } from 'react';
 import { useCurrencyConversion } from '../hooks/useCurrencyConversion';
 import { CurrencySelector } from './CurrencySelector';
 import { QuickAmountGrid } from './QuickAmountGrid';
@@ -7,12 +8,86 @@ import { Pinboard } from './Pinboard';
 import { OfflineBadge } from './OfflineBadge';
 import { Button } from '@/components/ui/Button';
 import { cn, formatNumber } from '@/lib/utils';
-import { ArrowLeftRight, TrendingUp } from 'lucide-react';
+import { ArrowLeftRight, TrendingUp, RotateCcw } from 'lucide-react';
 import type { ExchangeRates } from '../types';
 import { getCurrency } from '../lib/currency-meta';
 
 interface CurrencyConverterProps {
   initialRates: ExchangeRates;
+}
+
+function SplitFlapAmount({ 
+  value, 
+  currency, 
+  decimals = 2,
+  className 
+}: { 
+  value: number; 
+  currency: string; 
+  decimals?: number;
+  className?: string;
+}) {
+  const [displayValue, setDisplayValue] = useState(value);
+  const [prevValue, setPrevValue] = useState(value);
+  const [flippingDigits, setFlippingDigits] = useState<Set<number>>(new Set());
+  const prevValueRef = useRef(value);
+
+  useEffect(() => {
+    if (value !== prevValueRef.current && prevValueRef.current !== 0) {
+      const formattedPrev = formatNumber(prevValueRef.current, decimals);
+      const formattedNew = formatNumber(value, decimals);
+      
+      // Find which digits changed
+      const changedIndices = new Set<number>();
+      for (let i = 0; i < Math.max(formattedPrev.length, formattedNew.length); i++) {
+        if (formattedPrev[i] !== formattedNew[i]) {
+          changedIndices.add(i);
+        }
+      }
+      
+      if (changedIndices.size > 0) {
+        setFlippingDigits(changedIndices);
+        setDisplayValue(prevValueRef.current); // Start from previous
+        // Animate to new value
+        setTimeout(() => {
+          setDisplayValue(value);
+          setTimeout(() => setFlippingDigits(new Set()), 300);
+        }, 50);
+      }
+    }
+    prevValueRef.current = value;
+    setPrevValue(value);
+  }, [value, decimals]);
+
+  const currencyMeta = getCurrency(currency);
+  const formatted = formatNumber(displayValue, decimals);
+  const chars = formatted.split('');
+
+  return (
+    <span className={cn('font-mono tabular-nums split-flap', className)} aria-live="polite">
+      {currencyMeta?.symbol && (
+        <span className="text-ink-muted mr-2" aria-hidden="true">{currencyMeta.symbol}</span>
+      )}
+      <span className="flex gap-0.5" role="img" aria-label={`${currency} ${formatted}`}>
+        {chars.map((char, index) => (
+          <span
+            key={index}
+            className={cn(
+              'inline-block min-w-[0.6em] text-center transition-all duration-300 ease-out',
+              flippingDigits.has(index) && 'animate-flip'
+            )}
+            style={{ 
+              display: 'inline-block',
+              minWidth: '0.6em',
+              textAlign: 'center',
+            }}
+          >
+            {char === ' ' ? '\u00A0' : char}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
 }
 
 export function CurrencyConverter({ initialRates }: CurrencyConverterProps) {
@@ -38,18 +113,23 @@ export function CurrencyConverter({ initialRates }: CurrencyConverterProps) {
   const isFallback = source === 'fallback' || ratesSource === 'fallback';
 
   return (
-    <div className="space-y-6">
+    <div id="converter" className="space-y-8 animate-slide-up">
       {/* Header */}
-      <div className="text-center space-y-1">
-        <h1 className="text-3xl sm:text-4xl font-heading font-bold text-ink tracking-tight">
-          Currency Converter
+      <div className="text-center space-y-3">
+        <h1 className="text-3xl sm:text-4xl font-heading font-semibold text-ink tracking-tight">
+          Convert Currency
         </h1>
-        <p className="text-ink-muted">
+        <p className="text-ink-subtle">
           Live mid-market rates • Updates hourly • Works offline
         </p>
-        <div className="flex items-center justify-center gap-2">
+        <div className="flex items-center justify-center gap-2 flex-wrap">
           <OfflineBadge isOnline={isOnline} isCached={isCached} />
-          <div className={cn('flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full', isCached ? 'bg-amber-100 text-amber-800' : isFallback ? 'bg-orange-100 text-orange-800' : 'bg-emerald-100 text-emerald-800')}>
+          <div className={cn(
+            'flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full',
+            isCached ? 'bg-warning-bg text-warning border border-warning/30' : 
+            isFallback ? 'bg-error-bg text-error border border-error/30' : 
+            'bg-success-bg text-success border border-success/30'
+          )}>
             {isCached && <TrendingUp className="h-3 w-3" aria-hidden="true" />}
             {isCached ? 'Cached rate' : isFallback ? 'Fallback rate' : 'Live rate'}
           </div>
@@ -57,14 +137,17 @@ export function CurrencyConverter({ initialRates }: CurrencyConverterProps) {
       </div>
 
       {/* Main Converter Card */}
-      <div className="bg-card border border-border rounded-xl shadow p-6 space-y-6">
+      <div className="bg-card border border-border rounded-lg shadow p-6 sm:p-8 space-y-6">
         {/* Amount Input */}
         <div className="space-y-4">
           <label htmlFor="from-amount" className="sr-only">Amount to convert</label>
           <div className="relative">
-            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted font-mono tabular-nums">
-              {fromCurrencyMeta?.symbol}
-            </span>
+            <SplitFlapAmount 
+              value={fromAmount} 
+              currency={fromCurrency} 
+              decimals={fromCurrencyMeta?.decimals ?? 2}
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted pointer-events-none"
+            />
             <input
               id="from-amount"
               type="number"
@@ -76,9 +159,9 @@ export function CurrencyConverter({ initialRates }: CurrencyConverterProps) {
               min="0"
               placeholder="0.00"
               className={cn(
-                'w-full bg-bg border border-border rounded-lg px-4 py-4 text-3xl sm:text-4xl font-mono tabular-nums text-ink',
-                'placeholder:text-ink-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
-                'pl-10 pr-4'
+                'w-full bg-bg border border-border rounded-lg px-4 py-5 text-3xl sm:text-4xl font-mono tabular-nums text-ink',
+                'placeholder:text-ink-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
+                'pl-14 pr-4'
               )}
               aria-label={`Amount in ${fromCurrencyMeta?.name}`}
               autoComplete="off"
@@ -88,7 +171,7 @@ export function CurrencyConverter({ initialRates }: CurrencyConverterProps) {
 
         {/* From Currency Selector */}
         <div className="space-y-2">
-          <label htmlFor="from-currency" className="text-sm font-medium text-ink-muted">From</label>
+          <label htmlFor="from-currency" className="text-sm font-medium text-ink-subtle uppercase tracking-wider">From</label>
           <CurrencySelector
             value={fromCurrency}
             onChange={setFromCurrency}
@@ -103,16 +186,17 @@ export function CurrencyConverter({ initialRates }: CurrencyConverterProps) {
             size="sm"
             onClick={swap}
             aria-label="Swap currencies"
-            className="relative p-2 rounded-full hover:bg-border active:bg-border/80 transition-all duration-300"
+            className="relative p-2 rounded-full hover:bg-border active:bg-border/80 transition-all duration-300 group"
           >
-            <ArrowLeftRight className="h-5 w-5 text-ink-muted transition-transform duration-300" />
+            <ArrowLeftRight className="h-5 w-5 text-ink-muted transition-transform duration-300 group-hover:rotate-180" />
             <span className="sr-only">Swap currencies</span>
+            <RotateCcw className="absolute inset-0 h-5 w-5 text-accent/50 opacity-0 group-hover:opacity-100 transition-opacity animate-spin" aria-hidden="true" />
           </Button>
         </div>
 
         {/* To Currency Selector */}
         <div className="space-y-2">
-          <label htmlFor="to-currency" className="text-sm font-medium text-ink-muted">To</label>
+          <label htmlFor="to-currency" className="text-sm font-medium text-ink-subtle uppercase tracking-wider">To</label>
           <CurrencySelector
             value={toCurrency}
             onChange={setToCurrency}
@@ -121,28 +205,47 @@ export function CurrencyConverter({ initialRates }: CurrencyConverterProps) {
         </div>
 
         {/* Result Display */}
-        <div className="space-y-3 pt-4 border-t border-border">
-          <div className="flex items-baseline justify-between gap-4">
+        <div className="space-y-4 pt-4 border-t border-border">
+          <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-4">
             <div className="flex-1 min-w-0">
-              <span className="text-sm text-ink-muted">{toCurrencyMeta?.name}</span>
-              <div className="flex items-baseline gap-2 mt-1">
-                <span className="text-3xl sm:text-4xl font-mono tabular-nums font-semibold text-ink">
-                  {formatNumber(toAmount, toCurrencyMeta?.decimals ?? 2)}
-                </span>
-                <span className="text-ink-muted font-mono tabular-nums">{toCurrencyMeta?.symbol}</span>
+              <div className="flex items-center gap-2 text-sm text-ink-subtle mb-2">
+                <span>{toCurrencyMeta?.name}</span>
+                <span className="w-px h-4 bg-border" aria-hidden="true" />
+                <span className="font-mono text-ink-muted">{toCurrencyMeta?.code}</span>
+              </div>
+              <div className="flex items-baseline gap-3">
+                <SplitFlapAmount 
+                  value={toAmount} 
+                  currency={toCurrency} 
+                  decimals={toCurrencyMeta?.decimals ?? 2}
+                  className="text-4xl sm:text-5xl font-semibold text-ink"
+                />
               </div>
             </div>
-            <div className="text-right flex-shrink-0">
-              <div className="text-xs text-ink-muted">Rate</div>
+            <div className="text-right flex-shrink-0 sm:w-64">
+              <div className="text-xs text-ink-subtle uppercase tracking-wider mb-1">Rate</div>
               <div className="font-mono tabular-nums text-sm font-medium text-ink">
                 1 {fromCurrency} = {formatNumber(rate, 6)} {toCurrency}
               </div>
+              <div className="text-xs text-ink-muted mt-2">
+                1 {toCurrency} = {formatNumber(invertedRate, 6)} {fromCurrency}
+              </div>
             </div>
           </div>
-          <div className="text-xs text-ink-muted flex items-center justify-between">
-            <span>1 {toCurrency} = {formatNumber(invertedRate, 6)} {fromCurrency}</span>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-ink-subtle">
             <span className="font-mono tabular-nums">
               {source === 'api' ? 'Live' : source === 'cache' ? 'Cached' : 'Fallback'} • {new Date(initialRates.fetchedAt).toLocaleString()}
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full" 
+                style={{ 
+                  backgroundColor: 
+                    source === 'api' ? 'var(--success)' : 
+                    source === 'cache' ? 'var(--warning)' : 'var(--error)'
+                }} 
+                aria-hidden="true" 
+              />
+              {source === 'api' ? 'Mid-market rate' : source === 'cache' ? 'Cached offline' : 'Static fallback'}
             </span>
           </div>
         </div>

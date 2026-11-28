@@ -61,12 +61,12 @@ export function Pinboard({
     .filter((item): item is { currency: NonNullable<ReturnType<typeof getCurrency>>; rate: number } => item !== null);
 
   return (
-    <div className="bg-card border border-border rounded-xl p-4">
+    <section className="bg-card border border-border rounded-lg p-5 sm:p-6 animate-slide-up">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="flex items-center gap-2 text-sm font-medium text-ink-muted uppercase tracking-wider">
-          <Pin className="h-4 w-4" aria-hidden="true" />
+        <h3 className="flex items-center gap-2 text-sm font-medium text-ink-subtle uppercase tracking-wider">
+          <Pin className="h-4 w-4 text-accent" aria-hidden="true" />
           Pinned Currencies
-          <span className="text-xs font-normal text-ink-muted/60">({pinnedCurrencies.length}/{MAX_PINS})</span>
+          <span className="text-xs font-normal text-ink-subtle">({pinnedCurrencies.length}/{MAX_PINS})</span>
         </h3>
         {pinnedCurrencies.length < MAX_PINS && (
           <Button variant="ghost" size="sm" onClick={() => setShowAddDropdown(true)} className="gap-1.5">
@@ -77,29 +77,30 @@ export function Pinboard({
       </div>
 
       {pinnedCurrencies.length === 0 ? (
-        <div className="text-center py-8 text-ink-muted">
-          <p className="text-sm">Pin up to {MAX_PINS} currencies to track them at a glance</p>
+        <div className="text-center py-8 text-ink-subtle border border-border/50 rounded-lg">
+          <Pin className="h-8 w-8 mx-auto mb-2 text-border" aria-hidden="true" />
+          <p className="text-sm text-ink-muted">Pin up to {MAX_PINS} currencies to track them at a glance</p>
           <p className="text-xs mt-1">Click "Add" to select a currency</p>
         </div>
       ) : (
         <div className="space-y-3" role="list" aria-label="Pinned currency conversions">
           {pinnedData.map(({ currency, rate: pinRate }) => (
-            <div
+            <article
               key={currency.code}
               className={cn(
-                'flex items-center justify-between p-3 rounded-lg bg-bg border border-border/50',
-                'hover:border-accent/50 transition-colors'
+                'flex items-center justify-between p-3 rounded-lg bg-bg border border-border transition-all duration-200',
+                'hover:border-accent/50 hover:bg-card-hover hover:shadow-sm'
               )}
               role="listitem"
             >
               <div className="flex items-center gap-3 min-w-0 flex-1">
-                <span className="text-lg">{currency.flag}</span>
+                <span className="text-lg flex-shrink-0" aria-hidden="true">{currency.flag}</span>
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-medium text-ink truncate">{currency.code}</span>
-                    <span className="text-xs text-ink-muted">{currency.name}</span>
+                    <span className="text-xs text-ink-subtle px-2 py-0.5 bg-border rounded">{currency.name}</span>
                   </div>
-                  <div className="font-mono tabular-nums text-sm text-ink">
+                  <div className="font-mono tabular-nums text-sm text-ink mt-1">
                     1 {baseCurrency} = {formatNumber(pinRate, currency.decimals)} {currency.code}
                   </div>
                 </div>
@@ -109,11 +110,11 @@ export function Pinboard({
                 size="sm"
                 onClick={() => handleRemovePin(currency.code)}
                 aria-label={`Remove ${currency.code} from pinned`}
-                className="text-ink-muted hover:text-red-600 hover:bg-red-50"
+                className="text-ink-subtle hover:text-error hover:bg-error-bg transition-colors"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </Button>
-            </div>
+            </article>
           ))}
         </div>
       )}
@@ -141,6 +142,6 @@ export function Pinboard({
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 }

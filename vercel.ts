@@ -12,8 +12,8 @@ export const config: VercelConfig = {
     },
   },
   headers: [
-    routes.cacheControl('/_next/static/**', { public: true, maxAge: '1 year', immutable: true }),
-    routes.cacheControl('/fonts/**', { public: true, maxAge: '1 year', immutable: true }),
+    routes.cacheControl('/_next/static/(.*)', { public: true, maxAge: '1 year', immutable: true }),
+    routes.cacheControl('/fonts/(.*)', { public: true, maxAge: '1 year', immutable: true }),
     routes.cacheControl('/favicon.ico', { public: true, maxAge: '1 year', immutable: true }),
   ],
   rewrites: [
