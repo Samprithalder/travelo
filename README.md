@@ -1,21 +1,34 @@
-# Travelo — Fast Currency Converter & Travel Companion
+# Travelo — Currency Converter for Travelers
 
-[![Vercel Deploy](https://vercelbadge.vercel.app/api/yourusername/travelo)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fyourusername%2Ftravelo)
+[![Vercel Deploy](https://vercelbadge.vercel.app/api/Samprithalder/travelo)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FSamprithalder%2Ftravelo)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Instant, precise currency conversion with live mid-market rates. Works offline. Built for travelers.
 
+![Travelo Preview](https://travel-app-sand-psi.vercel.app/og-image.png)
+
 ## ✨ Features
 
 - **Instant Conversion** — Client-side calculation, zero network delay when typing
-- **150+ Currencies** — Searchable dropdowns with flags, ISO codes, full names
+- **165+ Currencies** — Searchable dropdowns with flags, ISO codes, full names
 - **Live Rates** — Hourly updates from Frankfurter.dev (ECB-sourced, keyless)
-- **Offline Support** — Cached rates persist in localStorage, subtle offline badge
+- **Offline Support** — Cached rates persist in localStorage (24h TTL), subtle offline badge
 - **Quick Reference Grid** — 8 common amounts (1–1000) bidirectional at a glance
 - **Pinboard** — Track up to 3 extra currencies simultaneously
-- **Swap Animation** — Smooth CSS rotation transition
+- **Split-Flap Animations** — Airport departure board style flip animations on amounts
 - **Tabular Numbers** — Digits never shift while typing (JetBrains Mono)
-- **Mobile-First** — Native app feel at 375px, centered max-w-3xl on desktop
+- **Mobile-First** — Native app feel at 375px, responsive up to desktop (max-w-6xl)
+
+## 🎨 Design
+
+**Airport Departure Board Aesthetic** — Dark terminal theme with amber accent, split-flap display animations, monospace typography. Inspired by airport terminal boards and boarding passes.
+
+- **Background:** Deep charcoal `#0B0D12`
+- **Cards:** Dark slate `#161A23` with quiet borders
+- **Text:** Near white `#E8EBF0` with muted `#7A8290` secondary
+- **Accent:** Amber `#E8A838` — departure board yellow
+- **Typography:** Space Grotesk (headings), JetBrains Mono (everything else)
+- **Numbers:** `tabular-nums` on all rates and amounts
 
 ## 🚀 Quick Start
 
@@ -31,7 +44,7 @@ Instant, precise currency conversion with live mid-market rates. Works offline. 
 
 ```bash
 # Clone and install
-git clone https://github.com/yourusername/travelo.git
+git clone https://github.com/Samprithalder/travelo.git
 cd travelo
 npm install
 
@@ -69,7 +82,7 @@ vercel --prod
 **Option B: Vercel Dashboard**
 
 1. Go to [vercel.com/new](https://vercel.com/new)
-2. Import `yourusername/travelo`
+2. Import `Samprithalder/travelo`
 3. Framework preset: **Next.js** (auto-detected)
 4. Click **Deploy**
 
@@ -89,11 +102,12 @@ travelo/
 ├── src/
 │   ├── app/                    # Next.js App Router
 │   │   ├── layout.tsx          # Root layout, fonts, SEO, Navbar
-│   │   ├── page.tsx            # Server Component: fetches rates, renders Converter
+│   │   ├── page.tsx            # Server Component: fetches rates, renders page
 │   │   ├── sitemap.ts          # Dynamic sitemap.xml
 │   │   ├── robots.ts           # Robots.txt
-│   │   └── globals.css         # Tailwind v4 + CSS variables
+│   │   └── globals.css         # Tailwind v4 + CSS variables (airport theme)
 │   ├── components/
+│   │   ├── hero/               # AirportBoardHero, FeatureStrip
 │   │   ├── layout/Navbar.tsx   # Config-driven navigation
 │   │   └── ui/                 # Button, Dropdown primitives
 │   ├── config/navigation.ts    # Single source of truth for nav
@@ -118,25 +132,16 @@ travelo/
 | Language | TypeScript (strict) |
 | Styling | Tailwind CSS v4 |
 | Icons | Lucide React |
-| Fonts | Plus Jakarta Sans, Inter, JetBrains Mono (next/font/google) |
+| Fonts | Space Grotesk, JetBrains Mono (next/font/google) |
 | API | Frankfurter.dev (ECB rates, keyless) |
 | Deployment | Vercel (vercel.ts config) |
 | Package Manager | npm |
-
-## 🎨 Design System
-
-- **Background:** Alabaster `#FAFAFA`
-- **Cards:** White `#FFFFFF` with Zinc-200 borders
-- **Text:** Slate-900 `#0F172A`
-- **Accent:** Emerald-600 `#059669`
-- **Typography:** Plus Jakarta Sans (headings), Inter (UI), JetBrains Mono (numbers)
-- **Numbers:** `tabular-nums` on all rates and amounts
 
 ## 📱 Responsive Breakpoints
 
 - Mobile: `< 640px` (native app feel)
 - Tablet: `640px - 1024px`
-- Desktop: `> 1024px` (centered `max-w-3xl`)
+- Desktop: `> 1024px` (fluid up to max-w-6xl)
 
 ## 🔧 Available Scripts
 
