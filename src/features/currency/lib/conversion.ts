@@ -1,6 +1,8 @@
 import type { ConversionResult, ExchangeRates } from '../types';
 import { getCurrency } from './currency-meta';
 
+export type { ConversionResult, ExchangeRates };
+
 /**
  * Convert amount from one currency to another using exchange rates.
  * Uses base currency (usually EUR) as pivot for cross-rate calculation.
