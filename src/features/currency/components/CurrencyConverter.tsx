@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useCurrencyConversion } from '../hooks/useCurrencyConversion';
 import { CurrencySelector } from './CurrencySelector';
 import { QuickAmountGrid } from './QuickAmountGrid';
@@ -12,8 +12,50 @@ import { ArrowLeftRight, TrendingUp, RotateCcw } from 'lucide-react';
 import type { ExchangeRates } from '../types';
 import { getCurrency } from '../lib/currency-meta';
 
-interface CurrencyConverterProps {
-  initialRates: ExchangeRates;
+// Locale mapping for major currencies (BCP 47 locale codes)
+const CURRENCY_LOCALES: Record<string, string> = {
+  USD: 'en-US', EUR: 'de-DE', GBP: 'en-GB', JPY: 'ja-JP', CHF: 'de-CH',
+  CAD: 'en-CA', AUD: 'en-AU', CNY: 'zh-CN', INR: 'en-IN', BRL: 'pt-BR',
+  MXN: 'es-MX', KRW: 'ko-KR', SGD: 'en-SG', HKD: 'zh-HK', NZD: 'en-NZ',
+  SEK: 'sv-SE', NOK: 'nb-NO', DKK: 'da-DK', PLN: 'pl-PL', CZK: 'cs-CZ',
+  HUF: 'hu-HU', RON: 'ro-RO', BGN: 'bg-BG', HRK: 'hr-HR', RUB: 'ru-RU',
+  TRY: 'tr-TR', ZAR: 'en-ZA', ILS: 'he-IL', AED: 'ar-AE', SAR: 'ar-SA',
+  THB: 'th-TH', MYR: 'ms-MY', IDR: 'id-ID', PHP: 'en-PH', VND: 'vi-VN',
+  TWD: 'zh-TW', CLP: 'es-CL', COP: 'es-CO', PEN: 'es-PE', ARS: 'es-AR',
+};
+
+function getLocaleForCurrency(code: string): string {
+  return CURRENCY_LOCALES[code] || 'en-US';
+}
+
+function formatNumberLocale(value: number, currencyCode: string, decimals?: number): string {
+  const locale = getLocaleForCurrency(currencyCode);
+  const meta = getCurrency(currencyCode);
+  const d = decimals ?? meta?.decimals ?? 2;
+  
+  try {
+    return new Intl.NumberFormat(locale, {
+      minimumFractionDigits: d,
+      maximumFractionDigits: d,
+      useGrouping: true,
+    }).format(value);
+  } catch {
+    // Fallback
+    return formatNumber(value, d);
+  }
+}
+
+function parseNumberLocale(value: string, currencyCode: string): number {
+  const locale = getLocaleForCurrency(currencyCode);
+  try {
+    // Remove group separators based on locale
+    const cleaned = value.replace(/[,\s\u00A0]/g, '').replace(/[.]/g, locale === 'en-US' ? '.' : ',');
+    const parsed = parseFloat(cleaned);
+    return isNaN(parsed) ? 0 : parsed;
+  } catch {
+    const parsed = parseFloat(value.replace(/[^\d.-]/g, ''));
+    return isNaN(parsed) ? 0 : parsed;
+  }
 }
 
 function SplitFlapAmount({ 
@@ -34,10 +76,9 @@ function SplitFlapAmount({
 
   useEffect(() => {
     if (value !== prevValueRef.current && prevValueRef.current !== 0) {
-      const formattedPrev = formatNumber(prevValueRef.current, decimals);
-      const formattedNew = formatNumber(value, decimals);
+      const formattedPrev = formatNumberLocale(prevValueRef.current, currency, decimals);
+      const formattedNew = formatNumberLocale(value, currency, decimals);
       
-      // Find which digits changed
       const changedIndices = new Set<number>();
       for (let i = 0; i < Math.max(formattedPrev.length, formattedNew.length); i++) {
         if (formattedPrev[i] !== formattedNew[i]) {
@@ -47,8 +88,7 @@ function SplitFlapAmount({
       
       if (changedIndices.size > 0) {
         setFlippingDigits(changedIndices);
-        setDisplayValue(prevValueRef.current); // Start from previous
-        // Animate to new value
+        setDisplayValue(prevValueRef.current);
         setTimeout(() => {
           setDisplayValue(value);
           setTimeout(() => setFlippingDigits(new Set()), 300);
@@ -57,10 +97,10 @@ function SplitFlapAmount({
     }
     prevValueRef.current = value;
     setPrevValue(value);
-  }, [value, decimals]);
+  }, [value, currency, decimals]);
 
   const currencyMeta = getCurrency(currency);
-  const formatted = formatNumber(displayValue, decimals);
+  const formatted = formatNumberLocale(displayValue, currency, decimals);
   const chars = formatted.split('');
 
   return (
@@ -112,6 +152,50 @@ export function CurrencyConverter({ initialRates }: CurrencyConverterProps) {
   const isCached = source === 'cache' || ratesSource === 'cache';
   const isFallback = source === 'fallback' || ratesSource === 'fallback';
 
+  // Local string state for free typing
+  const [inputValue, setInputValue] = useState(() => formatNumberLocale(fromAmount, fromCurrency, fromCurrencyMeta?.decimals ?? 2));
+  const [isFocused, setIsFocused] = useState(false);
+
+  // Sync inputValue when fromAmount changes externally (e.g., quick grid click)
+  useEffect(() => {
+    if (!isFocused) {
+      setInputValue(formatNumberLocale(fromAmount, fromCurrency, fromCurrencyMeta?.decimals ?? 2));
+    }
+  }, [fromAmount, fromCurrency, fromCurrencyMeta?.decimals, isFocused]);
+
+  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const rawValue = e.target.value;
+    setInputValue(rawValue);
+    
+    // Parse and update the actual amount (debounced-ish via state)
+    const parsed = parseNumberLocale(rawValue, fromCurrency);
+    if (rawValue === '' || rawValue === '-' || rawValue.endsWith('.')) {
+      // Allow intermediate states: empty, negative sign, trailing decimal
+      setFromAmount(parsed);
+    } else {
+      setFromAmount(parsed);
+    }
+  }, [fromCurrency, setFromAmount]);
+
+  const handleBlur = useCallback(() => {
+    setIsFocused(false);
+    const parsed = parseNumberLocale(inputValue, fromCurrency);
+    // Only reset to 0 if truly empty, otherwise keep the parsed value
+    if (inputValue.trim() === '') {
+      setFromAmount(0);
+      setInputValue(formatNumberLocale(0, fromCurrency, fromCurrencyMeta?.decimals ?? 2));
+    } else {
+      setFromAmount(parsed);
+      setInputValue(formatNumberLocale(parsed, fromCurrency, fromCurrencyMeta?.decimals ?? 2));
+    }
+  }, [inputValue, fromCurrency, fromCurrencyMeta?.decimals, setFromAmount]);
+
+  const handleFocus = useCallback(() => {
+    setIsFocused(true);
+    // Show raw number without grouping for easier editing
+    setInputValue(String(fromAmount));
+  }, [fromAmount]);
+
   return (
     <div id="converter" className="space-y-8 animate-slide-up">
       {/* Header */}
@@ -150,21 +234,22 @@ export function CurrencyConverter({ initialRates }: CurrencyConverterProps) {
             </span>
             <input
               id="from-amount"
-              type="number"
-              value={fromAmount}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFromAmount(e.target.value === '' ? 0 : Number(e.target.value))}
-              onBlur={(e: React.FocusEvent<HTMLInputElement>) => { if (e.target.value === '') setFromAmount(0); }}
+              type="text"
+              value={inputValue}
+              onChange={handleInputChange}
+              onBlur={handleBlur}
+              onFocus={handleFocus}
               inputMode="decimal"
-              step="0.01"
-              min="0"
-              placeholder="0.00"
+              placeholder="0"
               className={cn(
                 'w-full bg-bg border border-border rounded-lg px-4 py-5 text-3xl sm:text-4xl font-mono tabular-nums text-ink',
                 'placeholder:text-ink-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
-                'pl-16 pr-4'
+                'pl-16 pr-4',
+                isFocused && 'border-accent'
               )}
               aria-label={`Amount in ${fromCurrencyMeta?.name}`}
               autoComplete="off"
+              spellCheck={false}
             />
           </div>
         </div>
@@ -225,10 +310,10 @@ export function CurrencyConverter({ initialRates }: CurrencyConverterProps) {
             <div className="text-right flex-shrink-0 sm:w-64">
               <div className="text-xs text-ink-subtle uppercase tracking-wider mb-1">Rate</div>
               <div className="font-mono tabular-nums text-sm font-medium text-ink">
-                1 {fromCurrency} = {formatNumber(rate, 6)} {toCurrency}
+                1 {fromCurrency} = {formatNumberLocale(rate, toCurrency, 6)} {toCurrency}
               </div>
               <div className="text-xs text-ink-muted mt-2">
-                1 {toCurrency} = {formatNumber(invertedRate, 6)} {fromCurrency}
+                1 {toCurrency} = {formatNumberLocale(invertedRate, fromCurrency, 6)} {fromCurrency}
               </div>
             </div>
           </div>
@@ -272,4 +357,8 @@ export function CurrencyConverter({ initialRates }: CurrencyConverterProps) {
       />
     </div>
   );
+}
+
+interface CurrencyConverterProps {
+  initialRates: ExchangeRates;
 }

@@ -1,12 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { cn, formatNumber } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/Button';
 import { CurrencySelector } from './CurrencySelector';
 import { Plus, X, Pin } from 'lucide-react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { CURRENCIES, getCurrency } from '../lib/currency-meta';
+import { CURRENCIES, getCurrency, formatNumberLocale } from '../lib/currency-meta';
 import { getRate } from '../lib/conversion';
 import type { ExchangeRates } from '../types';
 
@@ -101,7 +101,7 @@ export function Pinboard({
                     <span className="text-xs text-ink-subtle px-2 py-0.5 bg-border rounded">{currency.name}</span>
                   </div>
                   <div className="font-mono tabular-nums text-sm text-ink mt-1">
-                    1 {baseCurrency} = {formatNumber(pinRate, currency.decimals)} {currency.code}
+                    1 {baseCurrency} = {formatNumberLocale(pinRate, currency.code, currency.decimals)} {currency.code}
                   </div>
                 </div>
               </div>

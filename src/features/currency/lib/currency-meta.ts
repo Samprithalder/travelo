@@ -181,3 +181,50 @@ export function getCurrencyCodes(): string[] {
 }
 
 export const MAJOR_CURRENCIES = ['USD', 'EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'CNY', 'INR', 'BRL', 'MXN', 'SGD', 'HKD', 'KRW', 'SEK', 'NOK', 'DKK', 'PLN', 'THB', 'IDR', 'MYR', 'PHP', 'CZK', 'HUF', 'ILS', 'CLP', 'ZAR', 'TRY', 'AED', 'SAR', 'QAR', 'KWD', 'BHD', 'OMR', 'JOD', 'EGP', 'NGN', 'KES', 'GHS', 'TZS', 'UGX', 'XOF', 'XAF'];
+
+// Locale mapping for major currencies (BCP 47 locale codes)
+const CURRENCY_LOCALES: Record<string, string> = {
+  USD: 'en-US', EUR: 'de-DE', GBP: 'en-GB', JPY: 'ja-JP', CHF: 'de-CH',
+  CAD: 'en-CA', AUD: 'en-AU', CNY: 'zh-CN', INR: 'en-IN', BRL: 'pt-BR',
+  MXN: 'es-MX', KRW: 'ko-KR', SGD: 'en-SG', HKD: 'zh-HK', NZD: 'en-NZ',
+  SEK: 'sv-SE', NOK: 'nb-NO', DKK: 'da-DK', PLN: 'pl-PL', CZK: 'cs-CZ',
+  HUF: 'hu-HU', RON: 'ro-RO', BGN: 'bg-BG', HRK: 'hr-HR', RUB: 'ru-RU',
+  TRY: 'tr-TR', ZAR: 'en-ZA', ILS: 'he-IL', AED: 'ar-AE', SAR: 'ar-SA',
+  THB: 'th-TH', MYR: 'ms-MY', IDR: 'id-ID', PHP: 'en-PH', VND: 'vi-VN',
+  TWD: 'zh-TW', CLP: 'es-CL', COP: 'es-CO', PEN: 'es-PE', ARS: 'es-AR',
+};
+
+export function getLocaleForCurrency(code: string): string {
+  return CURRENCY_LOCALES[code] || 'en-US';
+}
+
+export function formatNumberLocale(value: number, currencyCode: string, decimals?: number): string {
+  const locale = getLocaleForCurrency(currencyCode);
+  const meta = getCurrency(currencyCode);
+  const d = decimals ?? meta?.decimals ?? 2;
+  
+  try {
+    return new Intl.NumberFormat(locale, {
+      minimumFractionDigits: d,
+      maximumFractionDigits: d,
+      useGrouping: true,
+    }).format(value);
+  } catch {
+    // Fallback to basic formatting
+    const factor = Math.pow(10, d);
+    return (Math.round(value * factor) / factor).toFixed(d);
+  }
+}
+
+export function parseNumberLocale(value: string, currencyCode: string): number {
+  const locale = getLocaleForCurrency(currencyCode);
+  try {
+    // Remove group separators - handle both comma and space as group separators
+    const cleaned = value.replace(/[,\s\u00A0]/g, '').replace(/[.]/g, locale === 'en-US' ? '.' : ',');
+    const parsed = parseFloat(cleaned);
+    return isNaN(parsed) ? 0 : parsed;
+  } catch {
+    const parsed = parseFloat(value.replace(/[^\d.-]/g, ''));
+    return isNaN(parsed) ? 0 : parsed;
+  }
+}

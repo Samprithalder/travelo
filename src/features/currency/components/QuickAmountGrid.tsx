@@ -1,7 +1,7 @@
 'use client';
 
-import { cn, formatNumber } from '@/lib/utils';
-import { getCurrency } from '../lib/currency-meta';
+import { cn } from '@/lib/utils';
+import { getCurrency, formatNumberLocale } from '../lib/currency-meta';
 
 const QUICK_AMOUNTS = [1, 5, 10, 25, 50, 100, 500, 1000];
 
@@ -30,7 +30,7 @@ export function QuickAmountGrid({
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-sm font-medium text-ink-subtle uppercase tracking-wider">Quick Reference</h3>
         <span className="text-xs text-ink-muted font-mono tabular-nums">
-          Rate: {formatNumber(rate, 4)}
+          Rate: {formatNumberLocale(rate, toCurrency, 4)}
         </span>
       </div>
       <div className="grid grid-cols-4 gap-3 sm:grid-cols-8">
@@ -47,14 +47,14 @@ export function QuickAmountGrid({
               )}
             >
               <div className="font-mono tabular-nums text-lg sm:text-xl font-semibold text-ink">
-                {formatNumber(toAmount, toDecimals)}
+                {formatNumberLocale(toAmount, toCurrency, toDecimals)}
               </div>
               <div className="text-[10px] text-ink-subtle uppercase tracking-wider font-medium mt-1">
                 {amount} {fromCurrency} → {toCurrency}
               </div>
               <div className="mt-2 pt-2 border-t border-border/50">
                 <div className="font-mono tabular-nums text-sm text-ink-muted">
-                  {formatNumber(fromAmount, fromDecimals)}
+                  {formatNumberLocale(fromAmount, fromCurrency, fromDecimals)}
                 </div>
                 <div className="text-[10px] text-ink-subtle uppercase tracking-wider mt-0.5">
                   {amount} {toCurrency} → {fromCurrency}
