@@ -31,10 +31,7 @@
   --shadow: 0 4px 12px 0 rgb(0 0 0 / 0.35), 0 2px 4px -2px rgb(0 0 0 / 0.25);
   --shadow-lg: 0 20px 40px -12px rgb(0 0 0 / 0.5), 0 8px 16px -8px rgb(0 0 0 / 0.3);
   
-  /* Font families */
-  --font-heading: 'Space Grotesk', sans-serif;  /* Technical, airport signage feel */
-  --font-ui: 'JetBrains Mono', monospace;       /* Monospace for everything — departure board */
-  --font-mono: 'JetBrains Mono', monospace;
+  /* Font families are injected by next/font on <html> (see layout.tsx) */
   
   /* Animation tokens */
   --flip-duration: 300ms;
@@ -72,7 +69,7 @@
   --shadow-lg: var(--shadow-lg);
   --font-heading: var(--font-heading);
   --font-ui: var(--font-ui);
-  --font-mono: var(--font-mono);
+  --font-mono: var(--font-ui);
   --animate-flip: flip var(--flip-duration) var(--flip-easing);
   --animate-flip-in: flipIn var(--flip-duration) var(--flip-easing);
   --animate-flip-out: flipOut var(--flip-duration) var(--flip-easing);
@@ -124,8 +121,18 @@ body {
   line-height: 1.5;
 }
 
-/* Tabular numbers for all numeric displays */
-.tabular-nums {
+/* Number inputs: hide native spinners for a cleaner display */
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Tabular numbers for all numeric displays */.tabular-nums {
   font-variant-numeric: tabular-nums;
   font-family: var(--font-mono);
 }

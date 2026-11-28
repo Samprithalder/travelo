@@ -69,20 +69,20 @@ function useSplitFlapAnimation(texts: string[], interval: number) {
 }
 
 const DESTINATIONS = [
-  { code: 'USD', city: 'NEW YORK', country: 'USA', flag: '🇺🇸' },
-  { code: 'EUR', city: 'PARIS', country: 'FRA', flag: '🇫🇷' },
-  { code: 'GBP', city: 'LONDON', country: 'GBR', flag: '🇬🇧' },
-  { code: 'JPY', city: 'TOKYO', country: 'JPN', flag: '🇯🇵' },
-  { code: 'CHF', city: 'ZURICH', country: 'CHE', flag: '🇨🇭' },
-  { code: 'CAD', city: 'TORONTO', country: 'CAN', flag: '🇨🇦' },
-  { code: 'AUD', city: 'SYDNEY', country: 'AUS', flag: '🇦🇺' },
-  { code: 'SGD', city: 'SINGAPORE', country: 'SGP', flag: '🇸🇬' },
-  { code: 'HKD', city: 'HONG KONG', country: 'HKG', flag: '🇭🇰' },
-  { code: 'AED', city: 'DUBAI', country: 'ARE', flag: '🇦🇪' },
+  { code: 'USD', city: 'NEW YORK', country: 'USA' },
+  { code: 'EUR', city: 'PARIS', country: 'FRA' },
+  { code: 'GBP', city: 'LONDON', country: 'GBR' },
+  { code: 'JPY', city: 'TOKYO', country: 'JPN' },
+  { code: 'CHF', city: 'ZURICH', country: 'CHE' },
+  { code: 'CAD', city: 'TORONTO', country: 'CAN' },
+  { code: 'AUD', city: 'SYDNEY', country: 'AUS' },
+  { code: 'SGD', city: 'SINGAPORE', country: 'SGP' },
+  { code: 'HKD', city: 'HONG KONG', country: 'HKG' },
+  { code: 'AED', city: 'DUBAI', country: 'ARE' },
 ];
 
 function formatBoardRow(dest: typeof DESTINATIONS[0]): string {
-  return `${dest.code}  ${dest.city.padEnd(9)} ${dest.country}  ${dest.flag}`;
+  return `${dest.code}  ${dest.city.padEnd(9)} ${dest.country}`;
 }
 
 const BOARD_TEXTS = DESTINATIONS.map(formatBoardRow);
@@ -107,9 +107,9 @@ export function AirportBoardHero() {
       <div className="relative z-10 w-full max-w-4xl px-4 sm:px-6">
         <div className="bg-card border border-border rounded-lg shadow-lg overflow-hidden animate-slide-up">
           {/* Board Header */}
-          <div className="bg-bg-elevated border-b border-border px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="bg-bg-elevated border-b border-border px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div className="flex items-center gap-3">
-              <span className="text-[11px] font-medium text-ink-subtle uppercase tracking-wider text-accent">
+              <span className="text-[11px] font-medium uppercase tracking-wider text-accent">
                 DEPARTURES
               </span>
               <div className="w-px h-6 bg-border" aria-hidden="true" />
@@ -130,7 +130,7 @@ export function AirportBoardHero() {
           </div>
 
           {/* Board Rows */}
-          <div className="p-6 space-y-3 max-h-[420px] overflow-y-auto custom-scrollbar">
+          <div className="p-4 sm:p-6 space-y-3 max-h-[420px] overflow-y-auto">
             {animatedRows.map((rowChars, rowIndex) => (
               <div
                 key={rowIndex}
@@ -141,17 +141,16 @@ export function AirportBoardHero() {
                 )}
                 style={{ animationDelay: `${rowIndex * ROW_STAGGER}ms` }}
               >
-                <span className="flex items-center gap-2 text-[12px] font-mono text-ink-muted w-12 flex-shrink-0">
+                <span className="flex items-center gap-2 text-[11px] font-mono text-ink-muted w-8 sm:w-12 flex-shrink-0">
                   <span className="w-2 h-2 rounded-full bg-border" aria-hidden="true" />
-                  {rowIndex + 1}. 
+                  {rowIndex + 1}.
                 </span>
-                <div className="flex items-center gap-1 font-mono text-base split-flap overflow-hidden" style={{ minWidth: '380px' }}>
+                <div className="flex items-center gap-1 font-mono text-xs sm:text-sm md:text-base split-flap overflow-hidden min-w-0">
                   {rowChars.map((charData, charIndex) => (
                     <span
                       key={charIndex}
                       className={cn(
-                        'inline-block transition-all',
-                        'transform-origin-center',
+                        'inline-block transition-all origin-center',
                         charData.isFlipping && 'animate-flip'
                       )}
                       style={{

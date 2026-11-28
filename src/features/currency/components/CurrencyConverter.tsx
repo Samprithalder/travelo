@@ -142,12 +142,12 @@ export function CurrencyConverter({ initialRates }: CurrencyConverterProps) {
         <div className="space-y-4">
           <label htmlFor="from-amount" className="sr-only">Amount to convert</label>
           <div className="relative">
-            <SplitFlapAmount 
-              value={fromAmount} 
-              currency={fromCurrency} 
-              decimals={fromCurrencyMeta?.decimals ?? 2}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted pointer-events-none"
-            />
+            <span
+              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 select-none font-mono text-2xl sm:text-3xl text-ink-muted"
+              aria-hidden="true"
+            >
+              {fromCurrencyMeta?.symbol ?? fromCurrency}
+            </span>
             <input
               id="from-amount"
               type="number"
@@ -161,7 +161,7 @@ export function CurrencyConverter({ initialRates }: CurrencyConverterProps) {
               className={cn(
                 'w-full bg-bg border border-border rounded-lg px-4 py-5 text-3xl sm:text-4xl font-mono tabular-nums text-ink',
                 'placeholder:text-ink-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
-                'pl-14 pr-4'
+                'pl-16 pr-4'
               )}
               aria-label={`Amount in ${fromCurrencyMeta?.name}`}
               autoComplete="off"
