@@ -183,6 +183,7 @@ export function getCurrencyCodes(): string[] {
 export const MAJOR_CURRENCIES = ['USD', 'EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'CNY', 'INR', 'BRL', 'MXN', 'SGD', 'HKD', 'KRW', 'SEK', 'NOK', 'DKK', 'PLN', 'THB', 'IDR', 'MYR', 'PHP', 'CZK', 'HUF', 'ILS', 'CLP', 'ZAR', 'TRY', 'AED', 'SAR', 'QAR', 'KWD', 'BHD', 'OMR', 'JOD', 'EGP', 'NGN', 'KES', 'GHS', 'TZS', 'UGX', 'XOF', 'XAF'];
 
 // Locale mapping for major currencies (BCP 47 locale codes)
+// Currencies with comma as decimal separator use locales like de-DE, fr-FR, pt-BR, etc.
 const CURRENCY_LOCALES: Record<string, string> = {
   USD: 'en-US', EUR: 'de-DE', GBP: 'en-GB', JPY: 'ja-JP', CHF: 'de-CH',
   CAD: 'en-CA', AUD: 'en-AU', CNY: 'zh-CN', INR: 'en-IN', BRL: 'pt-BR',
@@ -219,23 +220,33 @@ export function formatNumberLocale(value: number, currencyCode: string, decimals
 export function parseNumberLocale(value: string, currencyCode: string): number {
   const locale = getLocaleForCurrency(currencyCode);
   try {
-    // Determine the decimal separator for this locale
-    const decimalSep = locale === 'en-US' || locale === 'en-GB' || locale === 'en-CA' || locale === 'en-AU' || locale === 'en-NZ' || locale === 'en-IN' || locale === 'en-SG' || locale === 'en-ZA' || locale === 'en-PH' ? '.' : ',';
+    // Use Intl.NumberFormat to detect the decimal and group separators for this locale
+    const formatter = new Intl.NumberFormat(locale);
+    const parts = formatter.formatToParts(12345.67);
     
-    // Normalize: remove group separators, then convert locale's decimal separator to dot for parseFloat
+    let decimalSep = '.';
+    let groupSep = ',';
+    
+    for (const part of parts) {
+      if (part.type === 'decimal') decimalSep = part.value;
+      if (part.type === 'group') groupSep = part.value;
+    }
+    
+    // Normalize: replace locale group separator with nothing, locale decimal separator with '.'
     let cleaned = value;
-    
-    if (decimalSep === '.') {
-      // US-style: 1,234.56 → remove commas (group separators)
-      cleaned = cleaned.replace(/[,\s\u00A0]/g, '');
-    } else {
-      // EU-style: 1.234,56 → remove dots (group separators), then replace comma with dot
-      cleaned = cleaned.replace(/[.\s\u00A0]/g, '').replace(',', '.');
+    if (groupSep) {
+      const escapedGroup = groupSep.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      cleaned = cleaned.replace(new RegExp(escapedGroup, 'g'), '');
+    }
+    if (decimalSep !== '.') {
+      const escapedDecimal = decimalSep.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      cleaned = cleaned.replace(new RegExp(escapedDecimal, 'g'), '.');
     }
     
     const parsed = parseFloat(cleaned);
     return isNaN(parsed) ? 0 : parsed;
   } catch {
+    // Fallback: remove all non-numeric except . and -
     const parsed = parseFloat(value.replace(/[^\d.-]/g, ''));
     return isNaN(parsed) ? 0 : parsed;
   }

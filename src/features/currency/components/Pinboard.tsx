@@ -94,6 +94,7 @@ export function Pinboard({
               role="listitem"
             >
               <div className="flex items-center gap-3 min-w-0 flex-1">
+                <span className="text-lg flex-shrink-0" aria-hidden="true">{currency.flag}</span>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-medium text-ink truncate">{currency.code}</span>
