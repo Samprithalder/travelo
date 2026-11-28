@@ -25,6 +25,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://travel-app-sand-psi.vercel.app'),
   title: 'Travelo — Fast Currency Converter & Travel Companion',
   description: 'Instant, precise currency conversion with live rates. Works offline. Built for travelers.',
   keywords: ['currency converter', 'exchange rates', 'travel', 'finance', 'forex'],
@@ -35,7 +36,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://travelo.app',
+    url: 'https://travel-app-sand-psi.vercel.app',
     siteName: 'Travelo',
     title: 'Travelo — Fast Currency Converter & Travel Companion',
     description: 'Instant, precise currency conversion with live rates. Works offline. Built for travelers.',
