@@ -48,8 +48,21 @@ function formatNumberLocale(value: number, currencyCode: string, decimals?: numb
 function parseNumberLocale(value: string, currencyCode: string): number {
   const locale = getLocaleForCurrency(currencyCode);
   try {
-    // Remove group separators based on locale
-    const cleaned = value.replace(/[,\s\u00A0]/g, '').replace(/[.]/g, locale === 'en-US' ? '.' : ',');
+    // Determine the decimal separator for this locale
+    const decimalSep = locale === 'en-US' || locale === 'en-GB' || locale === 'en-CA' || locale === 'en-AU' || locale === 'en-NZ' || locale === 'en-IN' || locale === 'en-SG' || locale === 'en-ZA' || locale === 'en-PH' ? '.' : ',';
+    
+    // Normalize: remove group separators (spaces, thin spaces, commas for dot-decimal locales, dots for comma-decimal locales)
+    // Then convert the locale's decimal separator to a dot for parseFloat
+    let cleaned = value;
+    
+    if (decimalSep === '.') {
+      // US-style: 1,234.56 → remove commas (group separators)
+      cleaned = cleaned.replace(/[,\s\u00A0]/g, '');
+    } else {
+      // EU-style: 1.234,56 → remove dots (group separators), then replace comma with dot
+      cleaned = cleaned.replace(/[.\s\u00A0]/g, '').replace(',', '.');
+    }
+    
     const parsed = parseFloat(cleaned);
     return isNaN(parsed) ? 0 : parsed;
   } catch {
