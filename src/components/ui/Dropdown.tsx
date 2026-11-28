@@ -128,7 +128,7 @@ export function Dropdown<T>({
       </button>
 
       {isOpen && (
-        <div className="absolute z-50 mt-1.5 w-full max-h-96 overflow-auto rounded-lg border border-border bg-card shadow-lg animate-in fade-in-0 zoom-in-95 duration-150">
+        <div className="absolute z-50 mt-1.5 w-full max-h-96 overflow-auto rounded-lg border border-border bg-card shadow-lg">
           {searchable && (
             <div className="relative p-2 border-b border-border">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted" aria-hidden="true" />

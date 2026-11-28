@@ -32,13 +32,10 @@ export function Navbar() {
             <span className="text-lg sm:text-xl font-heading font-semibold text-ink tracking-tight">
               Travelo
             </span>
-            <span className="hidden sm:inline-block px-2 py-0.5 text-[10px] font-medium text-accent bg-accent-bg rounded-full uppercase tracking-wider">
-              Beta
-            </span>
           </Link>
 
           {/* Navigation Links */}
-          <div className="flex flex-1 items-center justify-center gap-0.5 sm:gap-1">
+          <div className="flex flex-1 items-center justify-center gap-2">
             {navigation.map((item: NavItem) => {
               const Icon = ICON_MAP[item.label] || LayoutDashboard;
               const isActive = pathname === item.href;
@@ -51,7 +48,7 @@ export function Navbar() {
                   aria-current={isActive ? 'page' : undefined}
                   aria-disabled={isDisabled}
                   className={cn(
-                    'relative flex items-center gap-1.5 px-2 sm:px-3 py-2 text-xs sm:text-sm font-medium transition-colors rounded-lg',
+                    'relative flex items-center gap-1.5 px-3 py-2 text-sm font-medium transition-colors rounded-lg',
                     isDisabled
                       ? 'text-ink-subtle cursor-not-allowed'
                       : isActive
@@ -64,7 +61,7 @@ export function Navbar() {
                   <Icon className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
                   <span>{item.label}</span>
                   {item.comingSoon && (
-                    <span className="hidden sm:inline-block ml-0.5 px-1.5 py-0.5 text-[10px] font-medium text-ink-subtle bg-border rounded-full uppercase tracking-wider">
+                    <span className="hidden sm:inline-block ml-1.5 px-2 py-0.5 text-[10px] font-medium text-ink-subtle bg-border rounded-full">
                       Soon
                     </span>
                   )}

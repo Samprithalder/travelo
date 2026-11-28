@@ -158,14 +158,14 @@ export function CurrencyConverter({ initialRates }: CurrencyConverterProps) {
   }, [fromAmount, fromCurrencyMeta?.decimals, decimalSep]);
 
   return (
-    <div id="converter" className="space-y-8 animate-slide-up">
+    <div id="converter" className="space-y-6">
       {/* Header */}
       <div className="text-center space-y-3">
         <h1 className="text-3xl sm:text-4xl font-heading font-semibold text-ink tracking-tight">
-          Convert Currency
+          Convert currency
         </h1>
         <p className="text-ink-subtle">
-          Live mid-market rates • Updates hourly • Works offline
+          Live mid-market rates · Updates hourly · Works offline
         </p>
         <div className="flex items-center justify-center gap-2 flex-wrap">
           <OfflineBadge isOnline={isOnline} isCached={isCached} />
@@ -215,39 +215,42 @@ export function CurrencyConverter({ initialRates }: CurrencyConverterProps) {
           </div>
         </div>
 
-        {/* From Currency Selector */}
-        <div className="space-y-2">
-          <label htmlFor="from-currency" className="text-sm font-medium text-ink-subtle uppercase tracking-wider">From</label>
-          <CurrencySelector
-            value={fromCurrency}
-            onChange={setFromCurrency}
-            aria-label="Source currency"
-          />
-        </div>
+        {/* Currency Selectors Row */}
+        <div className="grid grid-cols-[1fr_auto_1fr] gap-4 items-start">
+          {/* From Currency Selector */}
+          <div className="space-y-2">
+            <label htmlFor="from-currency" className="text-sm font-medium text-ink-subtle">From</label>
+            <CurrencySelector
+              value={fromCurrency}
+              onChange={setFromCurrency}
+              aria-label="Source currency"
+            />
+          </div>
 
-        {/* Swap Button */}
-        <div className="flex justify-center">
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={swap}
-            aria-label="Swap currencies"
-            className="relative p-2 rounded-full transition-all duration-300 group"
-          >
-            <ArrowLeftRight className="h-5 w-5 text-bg transition-transform duration-300 group-hover:rotate-180" />
-            <span className="sr-only">Swap currencies</span>
-            <RotateCcw className="absolute inset-0 h-5 w-5 text-bg/50 opacity-0 group-hover:opacity-100 transition-opacity animate-spin" aria-hidden="true" />
-          </Button>
-        </div>
+          {/* Swap Button */}
+          <div className="flex items-start pt-10">
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={swap}
+              aria-label="Swap currencies"
+              className="relative p-2 rounded-full transition-all duration-300 group"
+            >
+              <ArrowLeftRight className="h-5 w-5 text-bg transition-transform duration-300 group-hover:rotate-180" />
+              <span className="sr-only">Swap currencies</span>
+              <RotateCcw className="absolute inset-0 h-5 w-5 text-bg/50 opacity-0 group-hover:opacity-100 transition-opacity animate-spin" aria-hidden="true" />
+            </Button>
+          </div>
 
-        {/* To Currency Selector */}
-        <div className="space-y-2">
-          <label htmlFor="to-currency" className="text-sm font-medium text-ink-subtle uppercase tracking-wider">To</label>
-          <CurrencySelector
-            value={toCurrency}
-            onChange={setToCurrency}
-            aria-label="Target currency"
-          />
+          {/* To Currency Selector */}
+          <div className="space-y-2">
+            <label htmlFor="to-currency" className="text-sm font-medium text-ink-subtle">To</label>
+            <CurrencySelector
+              value={toCurrency}
+              onChange={setToCurrency}
+              aria-label="Target currency"
+            />
+          </div>
         </div>
 
         {/* Result Display */}
@@ -269,7 +272,7 @@ export function CurrencyConverter({ initialRates }: CurrencyConverterProps) {
               </div>
             </div>
             <div className="text-right flex-shrink-0 sm:w-64">
-              <div className="text-xs text-ink-subtle uppercase tracking-wider mb-1">Rate</div>
+              <div className="text-xs text-ink-subtle mb-1">Rate</div>
               <div className="font-mono tabular-nums text-sm font-medium text-ink">
                 1 {fromCurrency} = {formatNumberLocale(rate, toCurrency, 6)} {toCurrency}
               </div>
@@ -280,7 +283,7 @@ export function CurrencyConverter({ initialRates }: CurrencyConverterProps) {
           </div>
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-ink-subtle">
             <span className="font-mono tabular-nums">
-              {source === 'api' ? 'Live' : source === 'cache' ? 'Cached' : 'Fallback'} • {new Date(initialRates.fetchedAt).toLocaleString()}
+              {source === 'api' ? 'Live' : source === 'cache' ? 'Cached' : 'Fallback'} · {new Date(initialRates.fetchedAt).toLocaleString()}
             </span>
             <span className="flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full" 

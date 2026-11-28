@@ -44,7 +44,7 @@ export function CurrencySelector({
   return (
     <div className="w-full">
       {label && (
-        <label className="mb-2 block text-sm font-medium text-ink-subtle uppercase tracking-wider">{label}</label>
+        <label className="mb-2 block text-sm font-medium text-ink-subtle">{label}</label>
       )}
       <div className="relative">
         <Dropdown

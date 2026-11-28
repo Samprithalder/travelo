@@ -61,11 +61,11 @@ export function Pinboard({
     .filter((item): item is { currency: NonNullable<ReturnType<typeof getCurrency>>; rate: number } => item !== null);
 
   return (
-    <section className="bg-card border border-border rounded-lg p-5 sm:p-6 animate-slide-up">
+    <section className="bg-card border border-border rounded-lg p-5 sm:p-6">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="flex items-center gap-2 text-sm font-medium text-ink-subtle uppercase tracking-wider">
+        <h3 className="flex items-center gap-2 text-sm font-medium text-ink-subtle">
           <Pin className="h-4 w-4 text-accent" aria-hidden="true" />
-          Pinned Currencies
+          Pinned currencies
           <span className="text-xs font-normal text-ink-subtle">({pinnedCurrencies.length}/{MAX_PINS})</span>
         </h3>
         {pinnedCurrencies.length < MAX_PINS && (
@@ -88,8 +88,8 @@ export function Pinboard({
             <article
               key={currency.code}
               className={cn(
-                'flex items-center justify-between p-3 rounded-lg bg-bg border border-border transition-all duration-200',
-                'hover:border-accent/50 hover:bg-card-hover hover:shadow-sm'
+                'flex items-center justify-between p-3 rounded-lg bg-bg border border-border transition-colors duration-200',
+                'hover:border-accent/50 hover:bg-card-hover'
               )}
               role="listitem"
             >

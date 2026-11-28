@@ -6,27 +6,27 @@ import { Globe, Zap, Shield, WifiOff, Calculator, Clock, Smartphone, Download } 
 const features = [
   {
     icon: Zap,
-    title: 'Instant Conversion',
+    title: 'Instant conversion',
     desc: 'Client-side calculation means zero network delay. Type and see results instantly.',
   },
   {
     icon: Globe,
-    title: '165+ Currencies',
+    title: '165+ currencies',
     desc: 'Every world currency with flags, symbols, and correct decimal precision.',
   },
   {
     icon: Shield,
-    title: 'Works Offline',
+    title: 'Works offline',
     desc: 'Rates cached for 24 hours. Convert at 35,000 feet with no signal.',
   },
   {
     icon: WifiOff,
-    title: 'Privacy First',
+    title: 'Privacy first',
     desc: 'No accounts, no tracking, no analytics. Your conversions stay yours.',
   },
   {
     icon: Calculator,
-    title: 'Quick Reference Grid',
+    title: 'Quick reference',
     desc: '8 common amounts (1–1000) in both directions at a glance.',
   },
   {
@@ -36,22 +36,22 @@ const features = [
   },
   {
     icon: Smartphone,
-    title: 'Mobile Native',
+    title: 'Mobile native',
     desc: 'Feels like an app at 375px. Responsive up to desktop with max-w-6xl.',
   },
   {
     icon: Download,
-    title: 'Open Source',
+    title: 'Open source',
     desc: 'Built in public. MIT licensed. Deploy your own in minutes.',
   },
 ];
 
 export function FeatureStrip() {
   return (
-    <section id="features" className="mt-16 pt-12 border-t border-border animate-slide-up">
+    <section id="features" className="mt-16 pt-12 border-t border-border">
       <div className="text-center mb-12">
         <h2 className="text-2xl sm:text-3xl font-heading font-semibold text-ink tracking-tight mb-3">
-          Built for the Road
+          Built for the road
         </h2>
         <p className="text-ink-muted max-w-xl mx-auto">
           Every feature designed for travelers who need reliable rates without the friction.
@@ -63,14 +63,10 @@ export function FeatureStrip() {
           <article
             key={feature.title}
             className={cn(
-              'group bg-card border border-border rounded-lg p-5 hover:border-border-strong hover:bg-card-hover transition-all duration-300',
-              'animate-slide-up'
+              'bg-card border border-border rounded-lg p-5 hover:border-border-strong hover:bg-card-hover transition-colors duration-200'
             )}
-            style={{ animationDelay: `${index * 60}ms` }}
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded bg-accent-bg text-accent mb-4 group-hover:scale-105 transition-transform">
-              <feature.icon className="h-5 w-5" aria-hidden="true" />
-            </div>
+            <feature.icon className="h-5 w-5 text-ink-muted mb-3" aria-hidden="true" />
             <h3 className="font-medium text-ink mb-1.5">{feature.title}</h3>
             <p className="text-sm text-ink-subtle leading-relaxed">{feature.desc}</p>
           </article>
