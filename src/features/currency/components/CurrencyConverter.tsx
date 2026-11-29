@@ -217,18 +217,20 @@ export function CurrencyConverter({ initialRates }: CurrencyConverterProps) {
 
         {/* Currency Selectors Row */}
         <div className="grid grid-cols-[1fr_auto_1fr] gap-4 items-start">
-          {/* From Currency Selector */}
+          {/* Labels */}
+          <label htmlFor="from-currency" className="text-sm font-medium text-ink-subtle">From</label>
+          <div className="hidden" aria-hidden="true" />
+          <label htmlFor="to-currency" className="text-sm font-medium text-ink-subtle">To</label>
+
+          {/* Dropdowns + Swap Button */}
           <div className="space-y-2">
-            <label htmlFor="from-currency" className="text-sm font-medium text-ink-subtle">From</label>
             <CurrencySelector
               value={fromCurrency}
               onChange={setFromCurrency}
               aria-label="Source currency"
             />
           </div>
-
-          {/* Swap Button */}
-          <div className="flex items-start pt-10">
+          <div className="flex items-center justify-center self-center">
             <Button
               variant="primary"
               size="sm"
@@ -241,10 +243,7 @@ export function CurrencyConverter({ initialRates }: CurrencyConverterProps) {
               <RotateCcw className="absolute inset-0 h-5 w-5 text-bg/50 opacity-0 group-hover:opacity-100 transition-opacity animate-spin" aria-hidden="true" />
             </Button>
           </div>
-
-          {/* To Currency Selector */}
           <div className="space-y-2">
-            <label htmlFor="to-currency" className="text-sm font-medium text-ink-subtle">To</label>
             <CurrencySelector
               value={toCurrency}
               onChange={setToCurrency}
